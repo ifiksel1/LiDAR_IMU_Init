@@ -321,9 +321,10 @@ void LI_Init::solve_Rotation_only() {
     R_LI_quat[2] = 0;
     R_LI_quat[3] = 0;
 
-    ceres::LocalParameterization *quatParam = new ceres::QuaternionParameterization();
+    ceres::Manifold *quatParam = new ceres::QuaternionManifold();
     ceres::Problem problem_rot;
-    problem_rot.AddParameterBlock(R_LI_quat, 4, quatParam);
+    problem_rot.AddParameterBlock(R_LI_quat, 4);
+    problem_rot.SetManifold(R_LI_quat, quatParam);
 
 
     for (int i = 0; i < IMU_state_group.size(); i++) {
@@ -357,10 +358,11 @@ void LI_Init::solve_Rot_bias_gyro(double &timediff_imu_wrt_lidar) {
 
     double time_lag2 = 0; //Second time lag (IMU wtr Lidar)
 
-    ceres::LocalParameterization *quatParam = new ceres::QuaternionParameterization();
+    ceres::Manifold *quatParam = new ceres::QuaternionManifold();
     ceres::Problem problem_ang_vel;
 
-    problem_ang_vel.AddParameterBlock(R_LI_quat, 4, quatParam);
+    problem_ang_vel.AddParameterBlock(R_LI_quat, 4);
+    problem_ang_vel.SetManifold(R_LI_quat, quatParam);
     problem_ang_vel.AddParameterBlock(bias_g, 3);
 
     for (int i = 0; i < IMU_state_group.size(); i++) {
@@ -420,10 +422,11 @@ void LI_Init::solve_trans_biasacc_grav() {
     Trans_IL[1] = 0.0;
     Trans_IL[2] = 0.0;
 
-    ceres::LocalParameterization *quatParam = new ceres::QuaternionParameterization();
+    ceres::Manifold *quatParam = new ceres::QuaternionManifold();
     ceres::Problem problem_acc;
 
-    problem_acc.AddParameterBlock(R_GL0_quat, 4, quatParam);
+    problem_acc.AddParameterBlock(R_GL0_quat, 4);
+    problem_acc.SetManifold(R_GL0_quat, quatParam);
     problem_acc.AddParameterBlock(bias_aL, 3);
     problem_acc.AddParameterBlock(Trans_IL, 3);
 
